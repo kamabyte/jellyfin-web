@@ -262,6 +262,7 @@
         var ROTATE_MS = 9000;
         var slides = all('[data-hero-slide]', root);
         var dots = all('[data-hero-dot]', root);
+        var picker = root.querySelector('.hero__dots');
         var index = 0;
         var timer = 0;
         var touchX = null;
@@ -286,12 +287,26 @@
                 dot.setAttribute('aria-current', i === next ? 'true' : 'false');
             });
             index = next;
+            if (picker.contains(document.activeElement)) dots[next].focus();
+            else schedule();
+        }
+
+        function schedule() {
             clearTimeout(timer);
             timer = setTimeout(function () {
                 go(index + 1);
             }, ROTATE_MS);
         }
 
+        picker.addEventListener('focusin', function () { clearTimeout(timer); });
+        picker.addEventListener('focusout', function (event) {
+            if (!picker.contains(event.relatedTarget)) schedule();
+        });
+        root.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            go(index + (event.key === 'ArrowLeft' ? -1 : 1));
+        });
         root.addEventListener('click', function (event) {
             if (closest(event.target, '[data-hero-prev]')) go(index - 1);
             else if (closest(event.target, '[data-hero-next]')) go(index + 1);
@@ -310,9 +325,7 @@
             if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
         });
         load(1);
-        timer = setTimeout(function () {
-            go(1);
-        }, ROTATE_MS);
+        if (!picker.contains(document.activeElement)) schedule();
     }
 
     // ---------- Фильтры: выбор в списке сразу применяется ----------

@@ -24,12 +24,17 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
     const [index, setIndex] = useState(0);
     const [direction, setDirection] = useState<1 | -1>(1);
     const [paused, setPaused] = useState(false);
+    const [pickerFocused, setPickerFocused] = useState(false);
+    const picker = useRef<HTMLDivElement>(null);
     const touchStart = useRef<number | null>(null);
     const slide = slides[index];
     const many = slides.length > 1;
 
     const go = (target: number, dir?: 1 | -1) => {
         const next = (target + slides.length) % slides.length;
+        if (picker.current?.contains(document.activeElement)) {
+            picker.current.querySelectorAll('button')[next]?.focus();
+        }
         if (next === index) return;
         setDirection(dir ?? (target > index ? 1 : -1));
         setIndex(next);
@@ -37,7 +42,7 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
     const step = (dir: 1 | -1) => go(index + dir, dir);
 
     useEffect(() => {
-        if (!many || paused) return;
+        if (!many || paused || pickerFocused) return;
 
         const timer = window.setTimeout(() => {
             setDirection(1);
@@ -45,7 +50,7 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
         }, ROTATE_MS);
 
         return () => window.clearTimeout(timer);
-    }, [index, many, paused, slides.length]);
+    }, [index, many, paused, pickerFocused, slides.length]);
 
     if (!slide) return null;
 
@@ -62,8 +67,10 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
                 event.pointerType === 'mouse' && setPaused(false)
             }
             onKeyDown={(event) => {
-                if (event.key === 'ArrowLeft') step(-1);
-                if (event.key === 'ArrowRight') step(1);
+                if (!many || !['ArrowLeft', 'ArrowRight'].includes(event.key))
+                    return;
+                event.preventDefault();
+                step(event.key === 'ArrowLeft' ? -1 : 1);
             }}
             onTouchStart={(event) => {
                 touchStart.current = event.touches[0].clientX;
@@ -185,8 +192,19 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
                             <ChevronRight />
                         </HeroArrow>
                         <div
+                            ref={picker}
                             role="group"
                             aria-label="Выбор слайда"
+                            onFocus={() => setPickerFocused(true)}
+                            onBlur={(event) => {
+                                if (
+                                    !event.currentTarget.contains(
+                                        event.relatedTarget,
+                                    )
+                                ) {
+                                    setPickerFocused(false);
+                                }
+                            }}
                             className="flex items-center rounded-full bg-black/55 p-1 ring-1 ring-white/20"
                         >
                             {slides.map((item, position) => (
