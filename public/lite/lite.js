@@ -262,15 +262,10 @@
         var ROTATE_MS = 9000;
         var slides = all('[data-hero-slide]', root);
         var dots = all('[data-hero-dot]', root);
-        var counter = root.querySelector('[data-hero-index]');
         var index = 0;
         var timer = 0;
         var touchX = null;
         if (slides.length < 2) return;
-
-        function pad(n) {
-            return (n < 10 ? '0' : '') + n;
-        }
 
         function load(position) {
             var img = slides[position].querySelector('[data-hero-src]');
@@ -288,13 +283,8 @@
                 slide.className = 'hero__slide' + (i === next ? ' hero__slide--active' : '');
             });
             each(dots, function (dot, i) {
-                // Перезапуск анимации полосы — новым элементом.
-                var fill = dot.querySelector('.hero__dot-fill');
-                var fresh = fill.cloneNode(false);
-                dot.replaceChild(fresh, fill);
-                dot.className = 'hero__dot' + (i < next ? ' hero__dot--done' : '') + (i === next ? ' hero__dot--active' : '');
+                dot.setAttribute('aria-current', i === next ? 'true' : 'false');
             });
-            if (counter) counter.textContent = pad(next + 1);
             index = next;
             clearTimeout(timer);
             timer = setTimeout(function () {

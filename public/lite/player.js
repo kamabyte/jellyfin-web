@@ -419,7 +419,7 @@
         state.wantPlay = !video.paused || !state.started;
         state.request = extend(extend({}, state.request), patch);
         state.request.startAt = state.attached ? video.currentTime || state.currentTime : state.currentTime;
-        state.request.mediaSourceId = state.source ? state.source.mediaSourceId : state.request.mediaSourceId;
+        if (!state.request.mediaSourceId && state.source) state.request.mediaSourceId = state.source.mediaSourceId;
         requestStream();
     }
 
@@ -1308,10 +1308,23 @@
 
         var page = state.settingsPage;
         if (page === 'main') {
+            if (config.versions.length > 1) {
+                var version = find(config.versions, function (v) { return v.id === source.mediaSourceId; });
+                entry('quality', 'monitor-play', 'Качество', version ? version.label : null);
+            }
             if (source.audioTracks.length > 1) entry('audio', 'audio-lines', 'Звук', trackLabel(source.audioTracks, currentAudio()));
             if (source.subtitleTracks.length > 0) entry('subtitles', 'captions', 'Субтитры', trackLabel(source.subtitleTracks, state.subtitle) || 'Выкл.');
             entry('speed', 'gauge', 'Скорость', speedLabel(video.playbackRate));
             entry('info', 'info', 'Воспроизведение', methodLabel(source));
+        } else if (page === 'quality') {
+            header('Качество');
+            list(config.versions.map(function (v) {
+                return { value: v.id, label: v.label };
+            }), source.mediaSourceId, function (id) {
+                if (id === source.mediaSourceId) return;
+                state.subtitleChosen = false;
+                reload({ mediaSourceId: id, audio: null, burn: null, directPlay: true }, 'Переключаем качество…');
+            });
         } else if (page === 'audio') {
             header('Звук');
             list(source.audioTracks.map(function (t) {

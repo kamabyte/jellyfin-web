@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Info, Play } from 'lucide-react';
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { ItemMeta } from '@/components/item-meta';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -18,8 +18,7 @@ const stagger = (step: number): CSSProperties => ({
 
 /**
  * Витрина главной: свежие фильмы и сериалы во весь экран. Листается
- * стрелками, свайпом и ←/→; сама — по полосе времени
- * (её конец и переключает слайд), пока на витрину не навели.
+ * стрелками, свайпом, кнопками с номерами и клавишами ←/→.
  */
 export function Hero({ slides }: { slides: ItemDetail[] }) {
     const [index, setIndex] = useState(0);
@@ -36,6 +35,17 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
         setIndex(next);
     };
     const step = (dir: 1 | -1) => go(index + dir, dir);
+
+    useEffect(() => {
+        if (!many || paused) return;
+
+        const timer = window.setTimeout(() => {
+            setDirection(1);
+            setIndex((current) => (current + 1) % slides.length);
+        }, ROTATE_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [index, many, paused, slides.length]);
 
     if (!slide) return null;
 
@@ -166,23 +176,19 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
                     </div>
                 </div>
 
-                {/* Управление: стрелки, номер слайда и полосы времени. */}
                 {many && (
-                    <div className="mt-8 flex items-center gap-3 md:mt-10">
+                    <div className="mt-8 flex flex-wrap items-center gap-2 md:mt-10 md:gap-3">
                         <HeroArrow label="Предыдущий" onClick={() => step(-1)}>
                             <ChevronLeft />
                         </HeroArrow>
                         <HeroArrow label="Следующий" onClick={() => step(1)}>
                             <ChevronRight />
                         </HeroArrow>
-                        <span className="ml-1 shrink-0 text-sm font-medium whitespace-nowrap text-white/70 tabular-nums">
-                            {String(index + 1).padStart(2, '0')}
-                            <span className="text-white/40">
-                                {' '}
-                                / {String(slides.length).padStart(2, '0')}
-                            </span>
-                        </span>
-                        <div className="flex w-full max-w-xs gap-1.5">
+                        <div
+                            role="group"
+                            aria-label="Выбор слайда"
+                            className="flex items-center rounded-full bg-black/55 p-1 ring-1 ring-white/20"
+                        >
                             {slides.map((item, position) => (
                                 <button
                                     key={item.id}
@@ -190,41 +196,15 @@ export function Hero({ slides }: { slides: ItemDetail[] }) {
                                     onClick={() => go(position)}
                                     aria-label={`Слайд ${position + 1}: ${item.name}`}
                                     aria-current={position === index}
-                                    className="group/seg relative h-6 flex-1"
+                                    title={item.name}
+                                    className={cn(
+                                        'size-7 cursor-pointer rounded-full text-sm font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-9',
+                                        position === index
+                                            ? 'bg-white text-black'
+                                            : 'text-white/80 hover:bg-white/15 hover:text-white',
+                                    )}
                                 >
-                                    <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/25 transition-[height] group-hover/seg:h-1.5">
-                                        <span
-                                            key={
-                                                position === index
-                                                    ? `${item.id}-${index}`
-                                                    : item.id
-                                            }
-                                            className={cn(
-                                                'absolute inset-0 origin-left rounded-full bg-white',
-                                                position < index &&
-                                                    'scale-x-100',
-                                                position > index && 'scale-x-0',
-                                                position === index &&
-                                                    'animate-progress',
-                                            )}
-                                            style={
-                                                position === index
-                                                    ? {
-                                                          animationDuration: `${ROTATE_MS}ms`,
-                                                          animationPlayState:
-                                                              paused
-                                                                  ? 'paused'
-                                                                  : 'running',
-                                                      }
-                                                    : undefined
-                                            }
-                                            onAnimationEnd={
-                                                position === index
-                                                    ? () => step(1)
-                                                    : undefined
-                                            }
-                                        />
-                                    </span>
+                                    {position + 1}
                                 </button>
                             ))}
                         </div>

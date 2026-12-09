@@ -160,12 +160,14 @@ function isTyping(target: EventTarget | null) {
 export function Player({
     item,
     startAt,
+    initialSourceId,
     next,
     segments,
     trickplay,
     onBack,
 }: {
     item: ItemDetail;
+    initialSourceId: string | null;
     startAt: number;
     next: Episode | null;
     segments: Segment[];
@@ -184,7 +186,7 @@ export function Player({
 
     const [request, setRequest] = useState<Request>({
         startAt,
-        mediaSourceId: null,
+        mediaSourceId: initialSourceId,
         audio: null,
         burn: null,
         directPlay: true,
@@ -551,9 +553,10 @@ export function Player({
             const position = el?.currentTime ?? 0;
             setRequest((current) => ({
                 ...current,
+                mediaSourceId:
+                    current.mediaSourceId ?? source?.mediaSourceId ?? null,
                 ...patch,
                 startAt: position,
-                mediaSourceId: source?.mediaSourceId ?? current.mediaSourceId,
             }));
         },
         [source],
@@ -1318,6 +1321,20 @@ export function Player({
             {settingsOpen && source && (
                 <SettingsMenu
                     source={source}
+                    versions={item.sources}
+                    onVersion={(mediaSourceId) => {
+                        if (source.mediaSourceId === mediaSourceId) return;
+                        subtitleChosen.current = false;
+                        reload(
+                            {
+                                mediaSourceId,
+                                audio: null,
+                                burn: null,
+                                directPlay: true,
+                            },
+                            'Переключаем качество…',
+                        );
+                    }}
                     rate={prefs.rate}
                     onRate={setRate}
                     audio={audio}

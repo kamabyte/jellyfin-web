@@ -99,6 +99,36 @@ export function ItemActions({
                 </Link>
             </Button>
 
+            {playId === item.id && item.sources.length > 1 && (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="secondary"
+                            size="lg"
+                            className="h-12 rounded-full"
+                        >
+                            <MonitorPlay /> Качество
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                        align="start"
+                        className="max-w-[min(90vw,28rem)]"
+                    >
+                        {item.sources.map((version) => (
+                            <DropdownMenuItem key={version.id} asChild>
+                                <Link
+                                    href={watch(playId, {
+                                        query: { mediaSourceId: version.id },
+                                    })}
+                                >
+                                    <Play /> {version.label}
+                                </Link>
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            )}
+
             {resumed && (
                 <RoundButton
                     label="С начала"

@@ -9,7 +9,8 @@
     use App\Lite\Icon;
     use App\Lite\Lite;
     $own = $playId === $item['id'];
-    $version = $own ? Lite::version($item) : null;
+    $versions = $own ? Lite::versions($item) : [];
+    $version = $versions[0] ?? null;
     $playable = ! $own || $version !== null;
     $resumed = $own && $playable && $item['resumeAt'];
     $label = $playLabel ?? ($resumed ? 'Продолжить с '.Format::duration($item['resumeAt']) : 'Смотреть');
@@ -20,6 +21,16 @@
         <a href="{{ route('watch', $playId) }}" class="btn btn--primary btn--lg">{{ Icon::svg('play', '', fill: true) }} {{ $label }}</a>
     @else
         <span class="btn btn--primary btn--lg btn--disabled" aria-disabled="true">{{ Icon::svg('play', '', fill: true) }} Только в 4K</span>
+    @endif
+    @if (count($versions) > 1)
+        <div class="dropdown" data-dropdown>
+            <button type="button" class="btn btn--lg" data-dropdown-toggle>{{ Icon::svg('monitor-play') }} Качество</button>
+            <div class="dropdown__menu dropdown__menu--up">
+                @foreach ($versions as $choice)
+                    <a class="dropdown__item" href="{{ route('watch', ['item' => $playId, 'mediaSourceId' => $choice['id']]) }}">{{ Icon::svg('play', 'icon--sm') }} {{ $choice['label'] }}</a>
+                @endforeach
+            </div>
+        </div>
     @endif
     @if ($resumed)
         <a href="{{ route('watch', ['item' => $item['id'], 't' => 0]) }}" class="round-btn" aria-label="С начала" title="С начала">{{ Icon::svg('rotate-ccw') }}</a>

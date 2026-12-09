@@ -209,6 +209,7 @@ describe('signed in', function (): void {
             'MediaSources' => [
                 ['Id' => 'movie-1', 'Name' => '2160p', 'MediaStreams' => [['Type' => 'Video', 'Width' => 3840]]],
                 ['Id' => 'version-720', 'Name' => '720p', 'MediaStreams' => [['Type' => 'Video', 'Width' => 1280]]],
+                ['Id' => 'version-1080', 'Name' => '1080p', 'MediaStreams' => [['Type' => 'Video', 'Width' => 1920]]],
             ],
         ]);
         Http::fake([
@@ -221,11 +222,17 @@ describe('signed in', function (): void {
         lite()->get('/items/movie-1')
             ->assertOk()
             ->assertSee('href="'.route('watch', 'movie-1').'"', false)
-            ->assertSee('На этом устройстве — версия 720p');
+            ->assertSee('На этом устройстве — версия 720p')
+            ->assertSee('mediaSourceId=version-1080')
+            ->assertDontSee('mediaSourceId=movie-1');
 
-        lite()->get('/watch/movie-1')
+        lite()->get('/watch/movie-1?mediaSourceId=movie-1')
             ->assertOk()
             ->assertSee('"mediaSourceId":"version-720"', false);
+
+        lite()->get('/watch/movie-1?mediaSourceId=version-1080')
+            ->assertOk()
+            ->assertSee('"mediaSourceId":"version-1080"', false);
     });
 
     it('explains instead of opening the player for a 4K-only movie', function (): void {

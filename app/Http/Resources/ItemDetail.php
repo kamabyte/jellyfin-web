@@ -100,7 +100,7 @@ class ItemDetail extends ItemCard
         $defaultAudio = $audio->firstWhere('IsDefault', true) ?? $audio->first();
 
         return [
-            'resolution' => self::resolution($width),
+            'resolution' => self::resolution($width, (int) ($video['Height'] ?? 0)),
             'hdr' => match (true) {
                 str_starts_with($range, 'DOVI') => 'Dolby Vision',
                 str_starts_with($range, 'HDR10Plus') => 'HDR10+',
@@ -117,12 +117,15 @@ class ItemDetail extends ItemCard
     }
 
     /** Ширина кадра словами: 3840 → «4K», 1920 → «1080p». */
-    public static function resolution(?int $width): ?string
+    public static function resolution(?int $width, int $height = 0): ?string
     {
         return match (true) {
+            $width >= 7680 => '8K',
             $width >= 3200 => '4K',
+            $width >= 2560 => '1440p',
             $width >= 1800 => '1080p',
             $width >= 1200 => '720p',
+            $height > 0 => $height.'p',
             $width > 0 => 'SD',
             default => null,
         };
@@ -133,22 +136,28 @@ class ItemDetail extends ItemCard
      * источника для плеера, название и ширина кадра.
      *
      * @param  array<string, mixed>  $item
-     * @return list<array{id: string, name: string|null, width: int|null}>
+     * @return list<array{id: string, name: string|null, width: int|null, label: string}>
      */
     private function sources(array $item): array
     {
         /** @var list<array{Id?: string, Name?: string, MediaStreams?: list<array<string, mixed>>}> $sources */
         $sources = $item['MediaSources'] ?? [];
 
-        return array_map(function (array $source) use ($item): array {
+        return array_map(function (array $source, int $index) use ($item): array {
             $video = collect($source['MediaStreams'] ?? [])->firstWhere('Type', 'Video');
+
+            $width = isset($video['Width']) ? (int) $video['Width'] : null;
+            $resolution = self::resolution($width, (int) ($video['Height'] ?? 0));
+            $name = trim($source['Name'] ?? '');
+            $label = implode(' · ', array_unique(array_filter([$resolution, $name])));
 
             return [
                 'id' => (string) ($source['Id'] ?? $item['Id']),
                 'name' => $source['Name'] ?? null,
-                'width' => isset($video['Width']) ? (int) $video['Width'] : null,
+                'width' => $width,
+                'label' => $label !== '' ? $label : 'Версия '.($index + 1),
             ];
-        }, $sources);
+        }, $sources, array_keys($sources));
     }
 
     /**

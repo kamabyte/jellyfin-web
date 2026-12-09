@@ -830,75 +830,38 @@ ul {
     color: #fff;
 }
 
-.hero__counter {
-    margin: 0 12px 0 2px;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.hero__total {
-    color: rgba(255, 255, 255, 0.4);
-}
-
 .hero__dots {
     display: -webkit-flex;
     display: flex;
-    -webkit-flex: 1;
-    flex: 1;
-    max-width: 320px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
 .hero__dot {
-    position: relative;
-    -webkit-flex: 1;
-    flex: 1;
-    height: 24px;
-    margin-right: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.hero__dot::before,
-.hero__dot-fill {
-    content: '';
-    position: absolute;
-    top: 10px;
-    left: 0;
-    right: 0;
-    height: 4px;
-    border-radius: 2px;
+.hero__dot:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
 }
 
-.hero__dot::before {
-    background: rgba(255, 255, 255, 0.25);
-}
-
-.hero__dot-fill {
+.hero__dot[aria-current="true"] {
     background: #fff;
-    -webkit-transform: scaleX(0);
-    transform: scaleX(0);
-    -webkit-transform-origin: left;
-    transform-origin: left;
+    color: #000;
 }
 
-.hero__dot--done .hero__dot-fill {
-    -webkit-transform: scaleX(1);
-    transform: scaleX(1);
-}
-
-.hero__dot--active .hero__dot-fill {
-    -webkit-animation: hero-progress 9s linear forwards;
-    animation: hero-progress 9s linear forwards;
-}
-
-@-webkit-keyframes hero-progress {
-    from { -webkit-transform: scaleX(0); }
-    to { -webkit-transform: scaleX(1); }
-}
-
-@keyframes hero-progress {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+.hero__dot:focus {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
 
 /* ---------- Сведения ---------- */
@@ -2919,6 +2882,7 @@ ul {
     .page-head .filters { margin-top: 0; -webkit-justify-content: flex-end; justify-content: flex-end; }
     .hero { height: 88vh; }
     .hero__content { bottom: 150px; padding: 0 32px; }
+    .hero__dot { width: 36px; height: 36px; }
     .hero__controls { left: 32px; right: 32px; bottom: 80px; }
     .hero__title { font-size: 56px; }
     .hero__logo { max-height: 160px; }

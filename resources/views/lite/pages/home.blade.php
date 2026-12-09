@@ -43,10 +43,9 @@
                 <div class="hero__controls">
                     <button type="button" class="hero__arrow" data-hero-prev aria-label="Предыдущий">{{ Icon::svg('chevron-left', 'icon--lg') }}</button>
                     <button type="button" class="hero__arrow" data-hero-next aria-label="Следующий">{{ Icon::svg('chevron-right', 'icon--lg') }}</button>
-                    <span class="hero__counter"><span data-hero-index>01</span><span class="hero__total"> / {{ sprintf('%02d', count($hero)) }}</span></span>
-                    <div class="hero__dots">
+                    <div class="hero__dots" role="group" aria-label="Выбор слайда">
                         @foreach ($hero as $index => $slide)
-                            <button type="button" class="hero__dot {{ $index === 0 ? 'hero__dot--active' : '' }}" data-hero-dot="{{ $index }}" aria-label="Слайд {{ $index + 1 }}: {{ $slide['name'] }}"><span class="hero__dot-fill"></span></button>
+                            <button type="button" class="hero__dot" data-hero-dot="{{ $index }}" aria-current="{{ $index === 0 ? 'true' : 'false' }}" aria-label="Слайд {{ $index + 1 }}: {{ $slide['name'] }}" title="{{ $slide['name'] }}">{{ $index + 1 }}</button>
                         @endforeach
                     </div>
                 </div>

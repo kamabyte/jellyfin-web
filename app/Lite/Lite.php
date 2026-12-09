@@ -43,27 +43,20 @@ final class Lite
     }
 
     /**
-     * Какую версию показывать: первую, что не шире MAX_WIDTH. Без сведений
-     * о версиях — сам элемент (сервер возьмёт основную); null — все в 4K.
+     * Доступные версии в порядке Jellyfin. Если сведений нет, играем сам элемент.
      *
      * @param  array<string, mixed>  $item  ItemDetail
-     * @return array{id: string, name: string|null, width: int|null}|null
+     * @return list<array{id: string, name: string|null, width: int|null, label: string}>
      */
-    public static function version(array $item): ?array
+    public static function versions(array $item): array
     {
-        /** @var list<array{id: string, name: string|null, width: int|null}> $sources */
+        /** @var list<array{id: string, name: string|null, width: int|null, label: string}> $sources */
         $sources = $item['sources'] ?? [];
 
         if ($sources === []) {
-            return ['id' => (string) $item['id'], 'name' => null, 'width' => null];
+            return [['id' => (string) $item['id'], 'name' => null, 'width' => null, 'label' => 'Основная версия']];
         }
 
-        foreach ($sources as $source) {
-            if (($source['width'] ?? 0) <= self::MAX_WIDTH) {
-                return $source;
-            }
-        }
-
-        return null;
+        return array_values(array_filter($sources, fn (array $source): bool => ($source['width'] ?? 0) <= self::MAX_WIDTH));
     }
 }

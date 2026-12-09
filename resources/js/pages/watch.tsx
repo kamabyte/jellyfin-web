@@ -6,12 +6,14 @@ import type { Episode, ItemDetail, Segment, Trickplay } from '@/types';
 export default function Watch({
     item,
     startAt,
+    mediaSourceId,
     next,
     segments,
     trickplay,
 }: {
     item: ItemDetail;
     startAt: number;
+    mediaSourceId: string | null;
     next: Episode | null;
     segments: Segment[];
     trickplay: Trickplay | null;
@@ -35,6 +37,7 @@ export default function Watch({
                 key={item.id}
                 item={item}
                 startAt={startAt}
+                initialSourceId={mediaSourceId}
                 next={next}
                 segments={segments}
                 trickplay={trickplay}

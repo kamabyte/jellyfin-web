@@ -50,7 +50,6 @@
     --animate-hero-in: hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
     --animate-hero-backdrop: hero-backdrop 12s cubic-bezier(0.22, 1, 0.36, 1)
         both;
-    --animate-progress: progress linear both;
 
     @keyframes fade-in {
         from {
@@ -95,16 +94,6 @@
         }
         to {
             transform: scale(1.02) translateX(0);
-        }
-    }
-
-    /* Полоса времени слайда; конец анимации листает дальше. */
-    @keyframes progress {
-        from {
-            transform: scaleX(0);
-        }
-        to {
-            transform: scaleX(1);
         }
     }
 

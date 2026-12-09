@@ -11,7 +11,7 @@
     $subtitleLine = $item['type'] === 'Episode' ? implode(' · ', array_filter([Format::episodeLabel($item), $item['name']])) : null;
     // 4K этот сервер не уменьшает: играем версию поменьше, а если её нет —
     // вместо плеера объясняем почему.
-    $version = App\Lite\Lite::version($item);
+    $versions = App\Lite\Lite::versions($item);
     $config = [
         'item' => [
             'id' => $item['id'],
@@ -22,7 +22,8 @@
             'runtime' => $item['runtime'],
         ],
         'startAt' => $startAt,
-        'mediaSourceId' => $version['id'] ?? null,
+        'mediaSourceId' => $mediaSourceId,
+        'versions' => $versions,
         'next' => $next === null ? null : [
             'id' => $next['id'],
             'name' => $next['name'],
@@ -39,7 +40,7 @@
             'back' => route('items.show', $item['seriesId'] ?? $item['id']),
         ],
     ];
-    $icons = ['check', 'chevron-left', 'chevron-right', 'audio-lines', 'captions', 'gauge', 'info', 'play', 'rotate-ccw', 'x', 'fast-forward', 'rewind', 'pause', 'volume-2', 'volume-x'];
+    $icons = ['check', 'chevron-left', 'chevron-right', 'audio-lines', 'captions', 'monitor-play', 'gauge', 'info', 'play', 'rotate-ccw', 'x', 'fast-forward', 'rewind', 'pause', 'volume-2', 'volume-x'];
 @endphp
 @extends('lite.layouts.base')
 
@@ -47,7 +48,7 @@
 @section('body-class', 'body--player')
 
 @section('body')
-    @if ($version === null)
+    @if ($mediaSourceId === null)
         <div class="player">
             <div class="player__overlay">
                 <p class="player__overlay-title">Только в 4K</p>
@@ -207,7 +208,7 @@
     @endif
 @endsection
 
-@if ($version !== null)
+@if ($mediaSourceId !== null)
     @push('scripts')
         <script>window.LITE_PLAYER = @json($config);</script>
         <script src="{{ Format::asset('player.js') }}"></script>

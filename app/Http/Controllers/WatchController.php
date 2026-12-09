@@ -7,6 +7,7 @@ use App\Http\Resources\ItemDetail;
 use App\Jellyfin\Jellyfin;
 use App\Jellyfin\JellyfinUser;
 use App\Jellyfin\Ticks;
+use App\Lite\Lite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,6 +37,9 @@ class WatchController extends Controller
         }
 
         $detail = (new ItemDetail($data))->resolve();
+        $versions = Lite::active($request) ? Lite::versions($detail) : $detail['sources'];
+        $requested = $request->query('mediaSourceId');
+        $mediaSourceId = in_array($requested, array_column($versions, 'id'), true) ? $requested : ($versions[0]['id'] ?? null);
         // ?t= — с этого места (t=0 — с начала), иначе с того, где остановились.
         $startAt = $request->has('t') ? max(0, $request->integer('t')) : ($detail['resumeAt'] ?? 0);
         $next = $data['Type'] === 'Episode' ? $this->nextEpisode($jellyfin, $data) : null;
@@ -44,6 +48,7 @@ class WatchController extends Controller
         return Inertia::render('watch', [
             'item' => $detail,
             'startAt' => $startAt,
+            'mediaSourceId' => $mediaSourceId,
             'next' => $next === null ? null : (new EpisodeCard($next))->resolve(),
             'segments' => $segments,
             'trickplay' => $this->trickplay($request, $data),

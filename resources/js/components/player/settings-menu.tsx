@@ -6,10 +6,11 @@ import {
     ChevronRight,
     Gauge,
     Info,
+    MonitorPlay,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import type { PlaybackSource } from '@/types';
+import type { ItemDetail, PlaybackSource } from '@/types';
 
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
@@ -35,7 +36,7 @@ const REASONS: Record<string, string> = {
     SecondaryAudioNotSupported: 'выбранная дорожка',
 };
 
-type Page = 'main' | 'speed' | 'audio' | 'subtitles' | 'info';
+type Page = 'quality' | 'main' | 'speed' | 'audio' | 'subtitles' | 'info';
 
 interface Choice<T> {
     value: T;
@@ -49,6 +50,8 @@ interface Choice<T> {
  */
 export function SettingsMenu({
     source,
+    versions,
+    onVersion,
     rate,
     onRate,
     audio,
@@ -58,6 +61,8 @@ export function SettingsMenu({
     onClose,
 }: {
     source: PlaybackSource;
+    versions: ItemDetail['sources'];
+    onVersion: (id: string) => void;
     rate: number;
     onRate: (rate: number) => void;
     audio: number | null;
@@ -175,6 +180,16 @@ export function SettingsMenu({
         >
             {page === 'main' && (
                 <>
+                    {versions.length > 1 &&
+                        entry(
+                            'quality',
+                            <MonitorPlay className="size-5" />,
+                            'Качество',
+                            versions.find(
+                                (version) =>
+                                    version.id === source.mediaSourceId,
+                            )?.label,
+                        )}
                     {source.audioTracks.length > 1 &&
                         entry(
                             'audio',
@@ -200,6 +215,20 @@ export function SettingsMenu({
                         <Info className="size-5" />,
                         'Воспроизведение',
                         methodLabel(source),
+                    )}
+                </>
+            )}
+
+            {page === 'quality' && (
+                <>
+                    {back('Качество')}
+                    {list(
+                        versions.map((version) => ({
+                            value: version.id,
+                            label: version.label,
+                        })),
+                        source.mediaSourceId,
+                        onVersion,
                     )}
                 </>
             )}

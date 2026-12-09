@@ -65,6 +65,30 @@ it('opens the player where the user stopped', function (): void {
     $this->get('/watch/movie-1?t=0')->assertInertia(fn (Assert $page) => $page->where('startAt', 0));
 });
 
+it('opens a selected file version at the resume position and falls back for a stale link', function (): void {
+    Http::fake([
+        'jellyfin.test/Items/movie-1*' => Http::response(jfItem('movie-1', 'Movie', [
+            'UserData' => ['PlaybackPositionTicks' => 3_000_000_000],
+            'MediaSources' => [
+                ['Id' => 'uhd', 'MediaStreams' => [['Type' => 'Video', 'Width' => 3840]]],
+                ['Id' => 'hd', 'Name' => 'Киноверсия', 'MediaStreams' => [['Type' => 'Video', 'Width' => 1920]]],
+                ['Id' => 'other'],
+            ],
+        ])),
+        'jellyfin.test/MediaSegments/*' => Http::response(jfList([])),
+        'jellyfin.test/UserViews*' => Http::response(jfViews()),
+    ]);
+
+    $this->get('/watch/movie-1?mediaSourceId=hd')->assertInertia(fn (Assert $page) => $page
+        ->where('mediaSourceId', 'hd')
+        ->where('startAt', 300)
+        ->where('item.sources.0.label', '4K')
+        ->where('item.sources.1.label', '1080p · Киноверсия')
+        ->where('item.sources.2.label', 'Версия 3'));
+
+    $this->get('/watch/movie-1?mediaSourceId=missing')->assertInertia(fn (Assert $page) => $page->where('mediaSourceId', 'uhd'));
+});
+
 it('plays the next episode across a season boundary', function (): void {
     Http::fake([
         'jellyfin.test/Items/ep-1-2*' => Http::response(jfItem('ep-1-2', 'Episode', ['SeriesId' => 'series-1'])),

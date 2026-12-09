@@ -70,7 +70,12 @@ export interface ItemDetail extends Item {
     logo: string | null;
     people: Person[];
     media: MediaInfo | null;
-    sources: { id: string; name: string | null; width: number | null }[];
+    sources: {
+        label: string;
+        id: string;
+        name: string | null;
+        width: number | null;
+    }[];
     links: { label: string; url: string }[];
     trailer: string | null;
     builtInUrl: string;
